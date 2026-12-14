@@ -98,13 +98,28 @@ h2 { font:500 clamp(64px,8vw,120px)/.76 var(--serif); letter-spacing:-.045em; }
 .calendar-menu a:hover, .calendar-menu button:hover { background:#f5f2ed; color:var(--accent); }
 @media (max-width:560px) { .calendar-control { margin-top:13px; } }
 
-.quote-band { background:#171614; color:#fff; padding:120px 8vw; }
-.quote-band p { font:400 clamp(40px,5.3vw,78px)/.95 var(--serif); max-width:1050px; margin:0; }
 .rep-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:55px; border-top:1px solid var(--line); padding-top:40px; }
 .rep-column h3 { font:500 25px/1 var(--serif); margin-bottom:28px; }
 .rep-column ul { list-style:none; padding:0; margin:0; }
 .rep-column li { font-size:12px; color:#5e5a54; padding:11px 0; border-bottom:1px solid rgba(17,17,15,.09); }
 .rep-note { margin-top:45px; color:var(--muted); font-size:11px; max-width:650px; }
+
+
+
+  
+/* Minimal homepage previews and rotating testimonial */
+.quote-band { text-align:center; }
+.quote-slider { max-width:980px; margin:0 auto; min-height:210px; display:flex; flex-direction:column; justify-content:center; align-items:center; }
+.quote-slide { display:none; }
+.quote-slide.active { display:block; animation:quoteFade .55s ease; }
+.quote-slide blockquote { margin:0 auto 22px; font:400 clamp(30px,4.4vw,62px)/1.04 var(--serif); max-width:980px; }
+.quote-slide cite { color:#c8bdb0; font:500 10px/1.5 var(--sans); letter-spacing:.15em; text-transform:uppercase; font-style:normal; }
+.quote-controls { display:flex; align-items:center; justify-content:center; gap:18px; margin-top:34px; }
+.quote-controls button { border:0; background:transparent; color:#fff; cursor:pointer; padding:8px; font-size:18px; }
+.quote-dots { display:flex; gap:9px; }
+.quote-dots button { width:6px; height:6px; border-radius:50%; padding:0; background:#777; }
+.quote-dots button[aria-current="true"] { background:#fff; }
+@keyframes quoteFade { from {opacity:.25; transform:translateY(7px)} to {opacity:1; transform:translateY(0)} }
 
 /* Recommendations */
 .recommendations {
@@ -274,6 +289,11 @@ h2 { font:500 clamp(64px,8vw,120px)/.76 var(--serif); letter-spacing:-.045em; }
       </div>
     </section>
     --->
+
+
+
+
+    
 <section aria-label="Testimonials" class="quote-band">
 <div aria-live="polite" class="quote-slider">
 <article class="quote-slide active">
@@ -294,6 +314,11 @@ h2 { font:500 clamp(64px,8vw,120px)/.76 var(--serif); letter-spacing:-.045em; }
 <button aria-label="Next quote" class="quote-next" type="button">→</button>
 </div>
 </section>
+
+
+
+
+    
     <section class="biography section" id="biography">
       <div class="section-label">Biography</div>
       <div class="bio-grid">
@@ -848,6 +873,32 @@ document.addEventListener('keydown', event => {
     }
   });
 })();
+
+
+
+  (() => {
+  const slides = Array.from(document.querySelectorAll('.quote-slide'));
+  if (!slides.length) return;
+  const dots = Array.from(document.querySelectorAll('.quote-dots button'));
+  let index = 0;
+  const show = next => {
+    index = (next + slides.length) % slides.length;
+    slides.forEach((slide, i) => slide.classList.toggle('active', i === index));
+    dots.forEach((dot, i) => dot.setAttribute('aria-current', String(i === index)));
+  };
+  document.querySelector('.quote-prev')?.addEventListener('click', () => show(index - 1));
+  document.querySelector('.quote-next')?.addEventListener('click', () => show(index + 1));
+  dots.forEach((dot, i) => dot.addEventListener('click', () => show(i)));
+  let timer = setInterval(() => show(index + 1), 6500);
+  document.querySelector('.quote-controls')?.addEventListener('mouseenter', () => clearInterval(timer));
+  document.querySelector('.quote-controls')?.addEventListener('mouseleave', () => {
+    clearInterval(timer); timer = setInterval(() => show(index + 1), 6500);
+  });
+})();
+
+
+
+  
 </script>
 
 </body>
